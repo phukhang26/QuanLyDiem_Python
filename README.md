@@ -12,11 +12,30 @@ Chuong trinh quan ly diem sinh vien bang Python.
 - Tao bao cao thong ke.
 
 ##3. Cau truc thu muc
-- src/: Ma nguon chuong trinh.
-- tests/: Cac file kiem thu.
-- data/: Du lieu sinh vien.
-- result/: Bao cao ket qua.
+## Cấu trúc thư mục dự án
 
+``` Cấu trúc cây thư mục
+QuanLyDiem_Python/
+├── src/
+│   └── main.py
+├── tests/
+│   └── test_main.py
+├── data/
+│   └── sinhvien.txt
+├── reports/
+│   └── bao_cao.txt
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+**Chức năng các thư mục:**
+- `src/`: Chứa mã nguồn chương trình.
+- `tests/`: Chứa các tệp kiểm thử.
+- `data/`: Chứa dữ liệu sinh viên mẫu.
+- `reports/`: Chứa báo cáo kết quả.
+- `.gitignore`: Loại trừ các tệp không cần quản lý bằng Git.
+- `LICENSE`: Giấy phép sử dụng phần mềm.
+- `README.md`: Giới thiệu và hướng dẫn sử dụng dự án.
 ##4.  Cach chay chuong trinh
 
 Chay chuong trinh:
