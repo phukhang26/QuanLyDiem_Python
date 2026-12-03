@@ -56,3 +56,4 @@ def ghi_bao_cao(danh_sach):
             f"Sinh vien dat ket qua cao nhat: "
             f"{sinh_vien_cao_nhat['ho_ten']}\n"
         )
+

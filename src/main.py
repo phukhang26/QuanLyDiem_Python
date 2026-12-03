@@ -1,53 +1,80 @@
+
 import csv
+import math
 from pathlib import Path
 
+## 0. Xac dinh du an
+THU_MUC_DU_AN = Path(__file__).resolve().parent.parent
+DUONG_DAN_CSV = THU_MUC_DU_AN / "data" / "sinhvien.csv"
+DUONG_DAN_BAO_CAO = THU_MUC_DU_AN / "result" / "baocao.txt"
 
-# Ham doc du lieu sinh vien tu file CSV
-def doc_du_lieu():
-    duong_dan = Path(__file__).resolve().parent.parent / "data" / "sinhvien.csv"
+
+## 1. Doc du lieu  file CSV
+def doc_du_lieu(duong_dan):
     danh_sach = []
 
     try:
         with open(duong_dan, "r", encoding="utf-8-sig", newline="") as file:
             reader = csv.DictReader(file)
 
-            cot_can_co = {"ma_sv", "ho_ten", "diem_python", "diem_cSDL"}
+            cot_can_co = [
+                "ma_sv", "ho_ten", "diem_python", "diem_cSDL"
+            ]
 
-            if not cot_can_co.issubset(reader.fieldnames or []):
-                print("Loi: Thieu cot du lieu trong file CSV!")
-                return danh_sach
+            if not reader.fieldnames or not all(
+                cot in reader.fieldnames for cot in cot_can_co
+            ):
+                print("Loi: Tieu de file CSV khong dung!")
+                return None
 
-            for dong, sv in enumerate(reader, start=2):
+            for so_dong, dong in enumerate(reader, start=2):
                 try:
-                    diem_python = float(sv["diem_python"])
-                    diem_cSDL = float(sv["diem_cSDL"])
+                    ma_sv = dong["ma_sv"].strip()
+                    ho_ten = dong["ho_ten"].strip()
+                    diem_python = float(dong["diem_python"])
+                    diem_csdl = float(dong["diem_cSDL"])
 
-                    if not (0 <= diem_python <= 10 and
-                            0 <= diem_cSDL <= 10):
-                        raise ValueError("Diem phai tu 0 den 10")
+                    if not ma_sv or not ho_ten:
+                        raise ValueError("Thieu ma sinh vien hoac ho ten")
 
-                    danh_sach.append({
-                        "ma_sv": sv["ma_sv"],
-                        "ho_ten": sv["ho_ten"],
+                    if not math.isfinite(diem_python) or not math.isfinite(diem_csdl):
+                        raise ValueError("Diem khong hop le")
+
+                    if not (0 <= diem_python <= 10):
+                        raise ValueError("Diem Python phai tu  0 den 10")
+
+                    if not (0 <= diem_csdl <= 10):
+                        raise ValueError("Diem CSDL phai tu 0 den 10")
+
+                    sinh_vien = {
+                        "ma_sv": ma_sv,
+                        "ho_ten": ho_ten,
                         "diem_python": diem_python,
-                        "diem_cSDL": diem_cSDL
-                    })
+                        "diem_cSDL": diem_csdl
+                    }
 
-                except (ValueError, TypeError):
-                    print(f"Canh bao: Du lieu khong hop le tai dong {dong}!")
+                    danh_sach.append(sinh_vien)
+
+                except (ValueError, TypeError, KeyError, AttributeError) as e:
+                    print(f"Loi du lieu dong {so_dong}: {e}")
+
+        return danh_sach
 
     except FileNotFoundError:
-        print("Loi: Khong tim thay file sinhvien.csv!")
+        print("Loi: khong tim thay file sinhvien.csv!")
+        return None
 
-    return danh_sach
-
-
-# Ham tinh diem trung binh
-def tinh_diem_trung_binh(diem_python, diem_cSDL):
-    return (diem_python + diem_cSDL) / 2
+    except OSError as e:
+        print(f"Loi doc file {e}")
+        return None
 
 
-# Ham xep loai sinh vien
+## 2. Tính điểm trung bình
+def tinh_diem_trung_binh(diem_python, diem_csdl):
+    return (diem_python + diem_csdl) / 2
+
+
+## 3. Xếp loại sinh viên
 def xep_loai(diem_trung_binh):
     if diem_trung_binh >= 8.0:
         return "Gioi"
@@ -59,29 +86,76 @@ def xep_loai(diem_trung_binh):
         return "Yeu"
 
 
-# Ham hien thi danh sach sinh vien
+## 4. Hiển thị danh sách sinh viên
 def hien_thi_danh_sach(danh_sach):
-    print("\n========== DANH SACH DIEM SINH VIEN ==========")
-    print("{:<10} {:<20} {:>10} {:>10} {:>10} {:<12}".format(
-        "Ma SV", "Ho ten", "Python", "CSDL", "DTB", "Xep loai"
-    ))
+    print("\n" + "=" * 90)
+    print("             CHƯƠNG TRÌNH QUẢN LÝ ĐIỂM SINH VIÊN")
+    print("=" * 90)
+
+    print(
+        f"{'Mã SV':<10}"
+        f"{'Họ tên':<20}"
+        f"{'Điểm Python':<15}"
+        f"{'Điểm CSDL':<15}"
+        f"{'Điểm TB':<12}"
+        f"{'Xếp loại':<12}"
+    )
+
+    print("-" * 90)
 
     for sv in danh_sach:
-        dtb = tinh_diem_trung_binh(
+        diem_tb = tinh_diem_trung_binh(
             sv["diem_python"], sv["diem_cSDL"]
         )
 
-        print("{:<10} {:<20} {:>10.2f} {:>10.2f} {:>10.2f} {:<12}".format(
-            sv["ma_sv"], sv["ho_ten"],
-            sv["diem_python"], sv["diem_cSDL"],
-            dtb, xep_loai(dtb)
-        ))
+        print(
+            f"{sv['ma_sv']:<10}"
+            f"{sv['ho_ten']:<20}"
+            f"{sv['diem_python']:<15.2f}"
+            f"{sv['diem_cSDL']:<15.2f}"
+            f"{diem_tb:<12.2f}"
+            f"{xep_loai(diem_tb):<12}"
+        )
+
+    print("=" * 90)
 
 
-# Ham tim sinh vien co diem trung binh cao nhat
+##5.  Tìm sinh viên có điểm trung bình cao nhất
 def tim_sinh_vien_cao_nhat(danh_sach):
     if not danh_sach:
-        print("\nKhong co du lieu sinh vien hop le!")
+        print("Không có dữ liệu sinh viên!")
+        return []
+
+    diem_cao_nhat = max(
+        tinh_diem_trung_binh(sv["diem_python"], sv["diem_cSDL"])
+        for sv in danh_sach
+    )
+
+    ket_qua = []
+
+    for sv in danh_sach:
+        diem_tb = tinh_diem_trung_binh(
+            sv["diem_python"], sv["diem_cSDL"]
+        )
+
+        if diem_tb == diem_cao_nhat:
+            ket_qua.append(sv)
+
+    print("\nSINH VIÊN CÓ ĐIỂM TRUNG BÌNH CAO NHẤT")
+
+    for sv in ket_qua:
+        print(
+            f"{sv['ma_sv']} - {sv['ho_ten']} - "
+            f"Điểm trung bình: {diem_cao_nhat:.2f}"
+        )
+
+    return ket_qua
+
+
+##6.  Ghi báo cáo result/baocao.txt
+def ghi_bao_cao(danh_sach):
+    if not danh_sach:
+        print("Không có dữ liệu để ghi báo cáo!")
         return
 
     diem_cao_nhat = max(
@@ -89,63 +163,54 @@ def tim_sinh_vien_cao_nhat(danh_sach):
         for sv in danh_sach
     )
 
-    print("\n========== SINH VIEN CO DIEM CAO NHAT ==========")
-
-    
-    for sv in danh_sach:
-        dtb = tinh_diem_trung_binh(
+    sinh_vien_cao_nhat = [
+        sv for sv in danh_sach
+        if tinh_diem_trung_binh(
             sv["diem_python"], sv["diem_cSDL"]
-        )
+        ) == diem_cao_nhat
+    ]
 
-        if dtb == diem_cao_nhat:
-            print(f"{sv['ma_sv']} - {sv['ho_ten']} - DTB: {dtb:.2f}")
+    try:
+        DUONG_DAN_BAO_CAO.parent.mkdir(parents=True, exist_ok=True)
 
+        with open(DUONG_DAN_BAO_CAO, "w", encoding="utf-8") as file:
+            file.write("===== BAO CAO QUAN LY DIEM SINH VIEN =====\n\n")
+            file.write(f"Tong so sinh vien: {len(danh_sach)}\n")
+            file.write(f"Diem trung binh cao nhat: {diem_cao_nhat:.2f}\n")
+
+            file.write("\nDanh sach sinh vien dat ket qua cao nhat:\n")
+
+            for sv in sinh_vien_cao_nhat:
+                file.write(f"Ma sinh vien: {sv['ma_sv']}\n")
+                file.write(f"Ho ten: {sv['ho_ten']}\n")
+                file.write(f"Diem Python: {sv['diem_python']:.2f}\n")
+                file.write(f"Diem CSDL: {sv['diem_cSDL']:.2f}\n")
+                file.write(f"Diem trung binh: {diem_cao_nhat:.2f}\n")
+                file.write("-" * 40 + "\n")
+
+        print(f"\nDa luu bao cao tai: {DUONG_DAN_BAO_CAO}")
+
+    except OSError as e:
+        print(f"Loi ghi bao cao: {e}")
+
+
+##7.  Hàm main chương trình
 def main():
-    danh_sach = doc_du_lieu()
+    print("===== QUAN LY DIEM SINH VIEN =====")
+
+    danh_sach = doc_du_lieu(DUONG_DAN_CSV)
+
+    if danh_sach is None:
+        return
 
     if not danh_sach:
-        print("Khong co sinh vien de hien thi!")
-        ghi_bao_cao(danh_sach)
+        print("Khong co du lieu sinh vien hop le!")
         return
 
     hien_thi_danh_sach(danh_sach)
     tim_sinh_vien_cao_nhat(danh_sach)
     ghi_bao_cao(danh_sach)
 
-# Ham tao bao cao thong ke
-def ghi_bao_cao(danh_sach):
-    duong_dan = Path(__file__).resolve().parent.parent / "result" / "baocao.txt"
-
-    if not danh_sach:
-        noi_dung = "Khong co du lieu sinh vien hop le."
-    else:
-        diem_cao_nhat = max(
-            tinh_diem_trung_binh(
-                sv["diem_python"], sv["diem_cSDL"]
-            )
-            for sv in danh_sach
-        )
-
-        noi_dung = "========== BAO CAO THONG KE ==========\n"
-        noi_dung += f"Tong so sinh vien: {len(danh_sach)}\n"
-        noi_dung += f"Diem trung binh cao nhat: {diem_cao_nhat:.2f}\n"
-        noi_dung += "Sinh vien dat ket qua cao nhat:\n"
-
-        for sv in danh_sach:
-            dtb = tinh_diem_trung_binh(
-                sv["diem_python"], sv["diem_cSDL"]
-            )
-
-            if dtb == diem_cao_nhat:
-                noi_dung += (
-                    f"{sv['ma_sv']} - {sv['ho_ten']} "
-                    f"- Diem trung binh: {dtb:.2f}\n"
-                )
-
-    with open(duong_dan, "w", encoding="utf-8") as file:
-        file.write(noi_dung)
-
-    print("\nDa luu bao cao tai result/baocao.txt")
 
 if __name__ == "__main__":
     main()

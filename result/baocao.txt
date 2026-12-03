@@ -1,5 +1,12 @@
-========== BAO CAO THONG KE ==========
-Tong so sinh vien: 6
-Diem trung binh cao nhat: 9.50
-Sinh vien dat ket qua cao nhat:
-SV06 - Le Manh Phong - Diem trung binh: 9.50
+===== BAO CAO QUAN LY DIEM SINH VIEN =====
+
+Tong so sinh vien: 10
+Diem trung binh cao nhat: 10.00
+
+Danh sach sinh vien dat ket qua cao nhat:
+Ma sinh vien: SV07
+Ho ten: Le Phu Khang
+Diem Python: 10.00
+Diem CSDL: 10.00
+Diem trung binh: 10.00
+----------------------------------------
